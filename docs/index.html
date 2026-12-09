@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Локальный разбор сохранённой выдачи КАД по арбитражным делам.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ПарсКАД — арбитражные дела</title>
+  <link rel="icon" href="./emblem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К загрузке файлов</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="ПарсКАД, главная"><img src="./emblem.svg" width="38" height="38" alt=""> <span>Парс<span>КАД</span></span></a>
+      <nav aria-label="Навигация"><a href="#help">Инструкция</a><a href="./downloads/KAD_Moskva_Parser_v2.zip" download>Скачать Python <span aria-hidden="true">↓</span></a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="heading">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> КАРТОТЕКА АРБИТРАЖНЫХ ДЕЛ <span class="muted">/</span> РОССИЯ</p>
+        <h1 id="heading">Дела из КАД.<br><em>В удобной таблице.</em></h1>
+        <p class="lede">Загрузи сохранённую выдачу КАД, отфильтруй дела по региону, категории, сторонам и датам и скачай результат. Без Python, API-ключа и передачи файлов на сервер.</p>
+      </div>
+      <aside class="hero-note">
+        <p class="eyebrow">01 / РЕЖИМ РАБОТЫ</p>
+        <p class="hero-note-title"><span class="dot"></span> Локальная обработка</p>
+        <p>Сайт не опрашивает КАД сам и не отправляет уведомления в Telegram.</p>
+      </aside>
+    </section>
+
+    <section id="workspace" class="wrap workspace" aria-labelledby="work-title">
+      <article class="card loader">
+        <div class="card-head">
+          <div><p class="eyebrow">ШАГ 01</p><h2 id="work-title">Загрузи выдачу</h2></div>
+          <button type="button" class="quiet" id="sample">Показать пример</button>
+        </div>
+        <label id="drop" class="drop" for="files">
+          <span class="upload-mark" aria-hidden="true">↑</span>
+          <span class="drop-title">Выбери или перетащи HTML</span>
+          <span class="muted">До 60 файлов, не более 16 МиБ каждый</span>
+        </label>
+        <input id="files" type="file" accept=".html,.htm,text/html" multiple aria-describedby="file-status" class="sr-only">
+        <p class="file-status" id="file-status" role="status">Файлы не выбраны</p>
+      </article>
+      <article class="card filters" aria-labelledby="filters-title">
+        <div class="card-head"><div><p class="eyebrow">ШАГ 02</p><h2 id="filters-title">Настрой фильтры</h2></div><span class="pill">Локально</span></div>
+        <div class="filter-grid">
+          <div><label for="region">Регион / код дела</label><select id="region"><option value="">Все загруженные</option></select></div>
+          <div><label for="category">Категория дела</label><select id="category"><option value="">Все категории</option><option>Административное</option><option>Гражданское</option><option>Банкротное</option><option>Не указана</option></select></div>
+          <div><label for="from">Дата регистрации с</label><input id="from" type="date"></div>
+          <div><label for="to">Дата регистрации по</label><input id="to" type="date"></div>
+          <div><label for="subject">Сторона дела</label><input id="subject" type="search" autocomplete="off" placeholder="Название или ИНН из файла"></div>
+          <div><label for="role">Роль стороны</label><select id="role"><option value="">Любая</option><option value="plaintiff">Истец</option><option value="defendant">Ответчик</option></select></div>
+        </div>
+        <label for="query">Номер дела</label>
+        <input id="query" type="search" autocomplete="off" placeholder="Например, 404707">
+        <button type="button" class="reset" id="reset">Сбросить файлы и фильтры</button>
+      </article>
+    </section>
+
+    <section class="wrap results card" aria-labelledby="results-title">
+      <div class="card-head results-head">
+        <div><p class="eyebrow">ШАГ 03</p><h2 id="results-title">Результаты</h2></div>
+        <div class="exports">
+          <button type="button" id="csv" class="primary" disabled>Скачать CSV <span aria-hidden="true">↓</span></button>
+          <button type="button" id="json" class="quiet" disabled>JSON <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+      <dl class="stats">
+        <div><dt>Строк прочитано</dt><dd id="total">0</dd></div>
+        <div><dt>Уникальных дел</dt><dd id="unique">0</dd></div>
+        <div><dt>В таблице</dt><dd id="visible">0</dd></div>
+        <div><dt>Дублей убрано</dt><dd id="duplicates">0</dd></div>
+      </dl>
+      <p class="notice" id="notice" role="status">Загрузи выдачу или открой пример. Внутри примера одно реальное дело.</p>
+      <ul class="warnings" id="warnings" aria-label="Замечания к файлам" hidden></ul>
+      <div class="table-wrap" id="table-wrap" hidden>
+        <table>
+          <caption class="sr-only">Дела из выбранных файлов</caption>
+          <thead><tr><th scope="col">Номер дела</th><th scope="col">Дата в выдаче</th><th scope="col">Регион</th><th scope="col">Категория</th><th scope="col">Карточка</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap help" id="help" aria-labelledby="help-title">
+      <div><p class="eyebrow">СПРАВКА</p><h2 id="help-title">Как сохранить выдачу</h2><p class="muted">Выдача должна быть видна на странице до сохранения.</p></div>
+      <ol>
+        <li>Открой <a href="https://kad.arbitr.ru/" target="_blank" rel="noopener noreferrer">Картотеку арбитражных дел</a>. Выбери нужный арбитражный суд и дату, нажми «Найти».</li>
+        <li>В браузере на компьютере нажми <kbd>Ctrl</kbd> + <kbd>S</kbd> (на Mac <kbd>⌘</kbd> + <kbd>S</kbd>). Сохрани как HTML, не PDF и не MHTML.</li>
+        <li>Для многостраничной выдачи сохрани страницы по отдельности. Анализируются только загруженные файлы: полноту выдачи сайт не подтверждает. Регион определяется по коду дела. Поиск по сторонам работает, только если сведения о них есть в загруженной таблице; они не выводятся и не экспортируются.</li>
+      </ol>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>ПарсКАД · арбитражная выдача</span><span>Неофициальный инструмент</span></footer>
+</body>
+</html>
