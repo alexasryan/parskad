@@ -1,0 +1,17 @@
+{
+  "name": "parskad-online",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "parskad-online", "database_id": "REPLACE_WITH_YOUR_D1_ID" }
+  ],
+  "vars": {
+    "CORS_ORIGIN": "https://alexasryan.github.io",
+    "KAD_MONTHLY_REQUEST_LIMIT": "200",
+    "MONITOR_ENABLED": "0",
+    "MONITOR_COURT": "АС города Москвы",
+    "MONITOR_MAX_PAGES": "18"
+  }
+}

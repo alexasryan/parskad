@@ -1,0 +1,7 @@
+# Copy only for local testing, never commit this with real values.
+# In production add secrets with "wrangler secret put NAME".
+OWNER_TOKEN=
+PARSER_API_KEY=
+# Optional: verified personal chat only.
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=

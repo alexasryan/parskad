@@ -5,33 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="Локальный разбор сохранённой выдачи КАД по арбитражным делам.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>ПарсКАД — арбитражные дела</title>
   <link rel="icon" href="./emblem.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
+  <script src="./online.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#workspace">К загрузке файлов</a>
+  <a class="skip" href="#online">К онлайн-поиску</a>
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="./" aria-label="ПарсКАД, главная"><img src="./emblem.svg" width="38" height="38" alt=""> <span>Парс<span>КАД</span></span></a>
-      <nav aria-label="Навигация"><a href="#help">Инструкция</a><a href="./downloads/KAD_Moskva_Parser_v2.zip" download>Скачать Python <span aria-hidden="true">↓</span></a></nav>
+      <nav aria-label="Навигация"><a href="#online">Онлайн-поиск</a><a href="#offline">Из файла</a><a href="./downloads/KAD_Moskva_Parser_v2.zip" download>Скачать Python <span aria-hidden="true">↓</span></a></nav>
     </div>
   </header>
   <main>
     <section class="hero wrap" aria-labelledby="heading">
       <div>
         <p class="eyebrow"><span class="dot"></span> КАРТОТЕКА АРБИТРАЖНЫХ ДЕЛ <span class="muted">/</span> РОССИЯ</p>
-        <h1 id="heading">Дела из КАД.<br><em>В удобной таблице.</em></h1>
-        <p class="lede">Загрузи сохранённую выдачу КАД, отфильтруй дела по региону, категории, сторонам и датам и скачай результат. Без Python, API-ключа и передачи файлов на сервер.</p>
+        <h1 id="heading">Дела из КАД.<br><em>По твоим критериям.</em></h1>
+        <p class="lede">Ищи арбитражные дела по суду, категории, участникам и датам. Онлайн-поиск работает через отдельный сервер; сохранённую выдачу можно разобрать прямо в браузере.</p>
       </div>
       <aside class="hero-note">
         <p class="eyebrow">01 / РЕЖИМ РАБОТЫ</p>
-        <p class="hero-note-title"><span class="dot"></span> Локальная обработка</p>
-        <p>Сайт не опрашивает КАД сам и не отправляет уведомления в Telegram.</p>
+        <p class="hero-note-title"><span class="dot"></span> Поиск и мониторинг</p>
+        <p>Поиск запускаешь ты. Плановые проверки идут на сервере и не зависят от открытой страницы.</p>
       </aside>
     </section>
+
+    <section class="wrap online" id="online" aria-labelledby="online-title">
+      <div class="online-grid">
+        <article class="card online-card">
+          <div class="card-head"><div><p class="eyebrow">01 / ОНЛАЙН</p><h2 id="online-title">Найти арбитражные дела</h2></div><span class="pill" id="connection-badge">Не подключён</span></div>
+          <form id="search-form">
+            <div class="online-fields">
+              <div><label for="online-court">Суд</label><select id="online-court" required>
+                <option>АС города Москвы</option><option>АС Московской области</option>
+                <option>АС Санкт-Петербурга и Ленинградской области</option>
+                <option>АС Свердловской области</option><option>АС Краснодарского края</option>
+                <option>АС Республики Татарстан</option><option>АС Новосибирской области</option>
+                <option>АС Ростовской области</option><option>АС Самарской области</option>
+                <option>АС Нижегородской области</option>
+              </select></div>
+              <div><label for="online-category">Категория</label><select id="online-category">
+                 <option value="">Любая категория</option><option value="A">Административное</option><option value="G">Гражданское</option><option value="B">Банкротное</option>
+              </select></div>
+              <div><label for="online-from">Дата регистрации с</label><input id="online-from" type="date"></div>
+              <div><label for="online-to">Дата регистрации по</label><input id="online-to" type="date"></div>
+              <div><label for="online-subject">Участник дела</label><input id="online-subject" type="search" maxlength="160" placeholder="Название, ФИО или ИНН" spellcheck="false" autocomplete="off"></div>
+              <div><label for="online-role">Роль участника</label><select id="online-role">
+                 <option value="Any">Любая</option><option value="Plaintiff">Истец</option><option value="Respondent">Ответчик</option><option value="Third">Третье лицо</option><option value="Other">Иное лицо</option>
+              </select></div>
+            </div>
+            <p class="muted quiet-text">Условия отправляются подключённому серверу и источнику данных. Если не задать даты, поиск охватит последние 7 дней. Максимальный диапазон — 31 день.</p>
+            <div class="online-actions"><button type="submit" class="primary online-primary" id="online-submit">Поиск</button><button type="reset" class="quiet" id="online-reset">Сбросить фильтры</button></div>
+          </form>
+          <p id="online-status" class="notice" role="status">Онлайн-поиск не подключён. Введи адрес сервера и ключ доступа в настройках.</p>
+        </article>
+        <aside class="card monitor" aria-labelledby="monitor-title">
+          <div class="card-head"><div><p class="eyebrow">02 / ПО РАСПИСАНИЮ</p><h2 id="monitor-title">Фоновый мониторинг</h2></div></div>
+          <p class="monitor-state" id="monitor-state">Сервер не подключён</p>
+          <p class="muted quiet-text" id="monitor-scope">У мониторинга отдельные фильтры на сервере. Настройки поиска слева не меняют расписание.</p>
+          <dl class="monitor-metrics">
+            <div><dt>Последняя попытка</dt><dd id="monitor-attempt">—</dd></div>
+            <div><dt>Последняя успешная</dt><dd id="monitor-success">—</dd></div>
+            <div><dt>Новых дел при проверке</dt><dd id="monitor-new">—</dd></div>
+            <div><dt>Запросы к источнику</dt><dd id="monitor-quota">—</dd></div>
+          </dl>
+          <button type="button" class="quiet" id="monitor-refresh" disabled>Обновить статус</button>
+        </aside>
+      </div>
+      <details class="card connection" id="connection">
+        <summary>Настройки подключения</summary>
+        <form id="connect-form" class="connection-form" autocomplete="off">
+          <div class="online-fields">
+            <div><label for="endpoint">Адрес сервера</label><input id="endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://….workers.dev" required></div>
+            <div><label for="access-token">Ключ доступа владельца</label><input id="access-token" type="password" maxlength="512" autocomplete="off" required></div>
+          </div>
+          <p class="muted quiet-text">Вводи ключ доступа к своему серверу, не токен Telegram или ключ поставщика данных. Ключ остаётся в памяти вкладки до её закрытия или обновления.</p>
+          <div class="online-actions"><button type="submit" class="primary" id="connect">Подключить</button><button type="button" class="quiet" id="disconnect" disabled>Отключить</button></div>
+          <p class="notice" id="connect-status" role="status">Нет активного подключения.</p>
+        </form>
+      </details>
+      <article class="card online-results" id="online-results" hidden aria-labelledby="online-results-title">
+        <div class="card-head results-head"><div><p class="eyebrow">РЕЗУЛЬТАТЫ ПОИСКА</p><h2 id="online-results-title">Найденные дела</h2></div>
+          <div class="exports">
+            <button type="button" class="primary" id="online-csv" disabled>CSV ↓</button><button type="button" class="quiet" id="online-json" disabled>JSON ↓</button>
+          </div>
+        </div>
+        <p class="notice" id="online-checked">—</p>
+        <div class="table-wrap" id="online-table" hidden>
+          <table><caption class="sr-only">Дела, полученные от сервера</caption>
+          <thead><tr><th scope="col">Номер дела</th><th scope="col">Дата в выдаче</th><th scope="col">Регион</th><th scope="col">Категория</th><th scope="col">Карточка</th></tr></thead>
+          <tbody id="online-rows"></tbody></table>
+        </div>
+        <div class="online-actions pagination" id="online-pagination" hidden>
+          <button type="button" class="quiet" id="online-prev">← Назад</button><span id="online-page" role="status"></span><button type="button" class="quiet" id="online-next">Дальше →</button>
+        </div>
+      </article>
+    </section>
+    <details class="wrap offline" id="offline">
+      <summary>Разбор сохранённой выдачи (без подключения)</summary>
 
     <section id="workspace" class="wrap workspace" aria-labelledby="work-title">
       <article class="card loader">
@@ -96,6 +171,7 @@
         <li>Для многостраничной выдачи сохрани страницы по отдельности. Анализируются только загруженные файлы: полноту выдачи сайт не подтверждает. Регион определяется по коду дела. Поиск по сторонам работает, только если сведения о них есть в загруженной таблице; они не выводятся и не экспортируются.</li>
       </ol>
     </section>
+    </details>
   </main>
   <footer class="wrap footer"><span>ПарсКАД · арбитражная выдача</span><span>Неофициальный инструмент</span></footer>
 </body>
